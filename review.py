@@ -1,14 +1,23 @@
 #This part was edited by Jerred Yuan
 import tkinter as tk
 from tkinter import messagebox
+from tkinter import filedialog
 from tkinter import ttk
 from models import SQLModel
 class Application(tk.Tk): 
     def __init__(self): 
         super().__init__() 
         self.title("UTM Campus EATS")
-        self.model = SQLModel() 
+        self.model = SQLModel() #Sqlite model
+        self.photo_path = None #set a variable to store the path of the selected photo
         self._build_widgets() 
+
+    def choose_photo(self):
+        path = filedialog.askopenfilename(parent=self)
+        if path:
+            self.photo_path = path
+            messagebox.showinfo("Photo", "Photo selected")#choose a photo and show a messagebox to confirm the selection
+
     def _build_widgets(self): 
         tk.Label(self, text="Students Review").grid(row=0, column=0)#use grid to place the label in the first row
         self.student_var = tk.IntVar()
@@ -79,7 +88,21 @@ class Application(tk.Tk):
         self.comment_var = tk.StringVar()
         self.comments = ttk.Entry(self, textvariable=self.comment_var)
         self.comments.grid(row=7, column=1, columnspan=4, sticky="w")
-        tk.Button(self, text="Save", command=self.check_review).grid(row=8, column=1)#Create a save button
+
+        tk.Label(self, text="Photo (Optional)").grid(row=8, column=0, sticky="w")
+        tk.Button(self, text="Choose Photo", command=self.choose_photo).grid(row=8, column=1, sticky="w")
+
+        tk.Button(self, text="Save", command=self.check_review).grid(row=8, column=9)#Create a save button
+
+        tk.Button(self, text="My Reviews").grid(row=8, column=10)#Create a button to show the reviews
+        self.review_tree = ttk.Treeview(
+            self, columns=["comment", "photo"], selectmode="browse"
+        )
+        self.review_tree.heading("#0", text="Restaurant")
+        self.review_tree.heading("comment", text="Comment")
+        self.review_tree.heading("photo", text="Photo")
+        self.review_tree.grid(row=9, column=0, columnspan=11, sticky="w")#create a treeview to show the reviews
+       
     
     def check_review(self):
         restaurant = self.restaurant.get()
@@ -108,8 +131,9 @@ class Application(tk.Tk):
                     self.freshness.get(),
                     self.environment.get(),
                     self.comment_var.get(),  # Placeholder comment
-                    None
+                    self.photo_path
                 )
+                self.photo_path = None
                 messagebox.showinfo("Success", "Review submitted successfully.")
             except ValueError:
                 messagebox.showerror("Error", "Failed to submit review. Please try again.")
