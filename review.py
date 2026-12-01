@@ -10,8 +10,34 @@ class Application(tk.Tk):
         self.title("UTM Campus EATS")
         self.model = SQLModel() #Sqlite model
         self.photo_path = None #set a variable to store the path of the selected photo
-        self._build_widgets() 
+        self._build_widgets()
 
+    def show_reviews(self):
+        student_id = self.student_var.get()
+        for row in self.review_tree.get_children():
+            self.review_tree.delete(row)
+        for row in self.model.get_all_reviews():
+            if row[1] == student_id:
+                self.review_tree.insert("", "end", iid=str(row[0]),
+                                        text=row[2], values=[row[8], row[9]]
+                )#populate method.
+
+    def selectreview(self, event):#method to select a review.
+        selected=event.widget.selection()
+        if selected:
+            review_id = int(selected[0])
+            student_id = self.student_var.get()
+            records = self.model.get_record(review_id, student_id)
+            if records:
+                row = records[0]
+                self.restaurant.set(row[2])
+                self.rating.set(row[3])
+                self.serving_speed.set(row[4])
+                self.value_for_money.set(row[5])
+                self.freshness.set(row[6])
+                self.environment.set(row[7])
+                self.comment_var.set(row[8])
+                self.photo_path = row[9]
     def choose_photo(self):
         path = filedialog.askopenfilename(parent=self)
         if path:
@@ -26,64 +52,49 @@ class Application(tk.Tk):
         student_frame.grid(row=0, column=1, sticky="w")
         tk.Radiobutton(student_frame, text="Student 1", value=1, variable=self.student_var).grid(row=0, column=0)
         tk.Radiobutton(student_frame, text="Student 2", value=2, variable=self.student_var).grid(row=0, column=1)
+
         tk.Label(self, text="Restaurant").grid(row=1, column=0)
-        self.restaurant = tk.IntVar()#create an IntVar to store the value of the selected restaurant
-        Restaurant_frame = tk.Frame(self)#Nesting restaurant options
+        self.restaurant = tk.IntVar()
+        Restaurant_frame = tk.Frame(self)
         Restaurant_frame.grid(row=1, column=1, columnspan=4, sticky="w")
-        tk.Radiobutton(self, text="Subway", value=1, variable=self.restaurant).grid(row=1, column=1)#first restaurant option
-        tk.Radiobutton(self, text="Tim Hortons", value=2, variable=self.restaurant).grid(row=1, column=2)#second restaurant option
-        tk.Radiobutton(self, text="Harvey's", value=3, variable=self.restaurant).grid(row=1, column=3)#third restaurant option
+        for value, text in self.model.get_all_restr():#get names from sqlite database.
+            tk.Radiobutton(Restaurant_frame, text=text, value=value, variable=self.restaurant).grid(row=0, column=value-1)
        
         tk.Label(self, text="TasteRating").grid(row=2, column=0)#Create a label for the rating
-        self.rating = tk.IntVar()#create an IntVar to store the value of the selected rating
-        rating_frame = tk.Frame(self)#Nesting rating options
+        self.rating = tk.IntVar()
+        rating_frame = tk.Frame(self)
         rating_frame.grid(row=2, column=1, columnspan=4, sticky="w")
-        tk.Radiobutton(rating_frame, text="1", value=1, variable=self.rating).grid(row=0, column=0)
-        tk.Radiobutton(rating_frame, text="2", value=2, variable=self.rating).grid(row=0, column=1)
-        tk.Radiobutton(rating_frame, text="3", value=3, variable=self.rating).grid(row=0, column=2)
-        tk.Radiobutton(rating_frame, text="4", value=4, variable=self.rating).grid(row=0, column=3)
-        tk.Radiobutton(rating_frame, text="5", value=5, variable=self.rating).grid(row=0, column=4)
+        for text, value in [("1", 1), ("2", 2), ("3", 3), ("4", 4), ("5", 5)]:
+            tk.Radiobutton(rating_frame, text=text, value=value, variable=self.rating).grid(row=0, column=value-1)
 
         tk.Label(self, text="Serving Speed").grid(row=3, column=0)#Create a label for the serving speed
-        self.serving_speed = tk.IntVar()#create an IntVar to store the value of the selected serving speed
-        serving_speed_frame = tk.Frame(self)#Nesting serving speed options  
+        self.serving_speed = tk.IntVar()
+        serving_speed_frame = tk.Frame(self) 
         serving_speed_frame.grid(row=3, column=1, columnspan=4, sticky="w")
-        tk.Radiobutton(serving_speed_frame, text="1", value=1, variable=self.serving_speed).grid(row=0, column=0)
-        tk.Radiobutton(serving_speed_frame, text="2", value=2, variable=self.serving_speed).grid(row=0, column=1)
-        tk.Radiobutton(serving_speed_frame, text="3", value=3, variable=self.serving_speed).grid(row=0, column=2)
-        tk.Radiobutton(serving_speed_frame, text="4", value=4, variable=self.serving_speed).grid(row=0, column=3)
-        tk.Radiobutton(serving_speed_frame, text="5", value=5, variable=self.serving_speed).grid(row=0, column=4)
+        for text, value in [("1", 1), ("2", 2), ("3", 3), ("4", 4), ("5", 5)]:
+            tk.Radiobutton(serving_speed_frame, text=text, value=value, variable=self.serving_speed).grid(row=0, column=value-1)
 
         tk.Label(self, text="Value for Money").grid (row=4, column=0)#Create a label for the value for money
-        self.value_for_money = tk.IntVar()#create an IntVar to store the value of the selected value for money
-        value_for_money_frame = tk.Frame(self)#Nesting value for money options
+        self.value_for_money = tk.IntVar()
+        value_for_money_frame = tk.Frame(self)
         value_for_money_frame.grid(row=4, column=1, columnspan=4, sticky="w")
-        tk.Radiobutton(value_for_money_frame, text="1", value=1, variable=self.value_for_money).grid(row=0, column=0)
-        tk.Radiobutton(value_for_money_frame, text="2", value=2, variable=self.value_for_money).grid(row=0, column=1)
-        tk.Radiobutton(value_for_money_frame, text="3", value=3, variable=self.value_for_money).grid(row=0, column=2)
-        tk.Radiobutton(value_for_money_frame, text="4", value=4, variable=self.value_for_money).grid(row=0, column=3)
-        tk.Radiobutton(value_for_money_frame, text="5", value=5, variable=self.value_for_money).grid(row=0, column=4)
+        for text, value in [("1", 1), ("2", 2), ("3", 3), ("4", 4), ("5", 5)]:
+            tk.Radiobutton(value_for_money_frame, text=text, value=value, variable=self.value_for_money).grid(row=0, column=value-1)
 
         tk.Label(self, text="Freshness").grid(row=5, column=0)#Create a label for the freshness
-        self.freshness = tk.IntVar()#create an IntVar to store the value of the selected freshness
-        freshness_frame = tk.Frame(self)#Nesting freshness options
+        self.freshness = tk.IntVar()
+        freshness_frame = tk.Frame(self)
         freshness_frame.grid(row=5, column=1, columnspan=4, sticky="w")
-        tk.Radiobutton(freshness_frame, text="1", value=1, variable=self.freshness).grid(row=0, column=0)
-        tk.Radiobutton(freshness_frame, text="2", value=2, variable=self.freshness).grid(row=0, column=1)
-        tk.Radiobutton(freshness_frame, text="3", value=3, variable=self.freshness).grid(row=0, column=2)
-        tk.Radiobutton(freshness_frame, text="4", value=4, variable=self.freshness).grid(row=0, column=3)
-        tk.Radiobutton(freshness_frame, text="5", value=5, variable=self.freshness).grid(row=0, column=4)
+        for text, value in [("1", 1), ("2", 2), ("3", 3), ("4", 4), ("5", 5)]:
+            tk.Radiobutton(freshness_frame, text=text, value=value, variable=self.freshness).grid(row=0, column=value-1)
 
         tk.Label(self, text="Environment").grid(row=6, column=0)#Create a label for the environment
-        self.environment = tk.IntVar()#create an IntVar to store the value of the selected environment
-        environment_frame = tk.Frame(self)#Nesting environment options
+        self.environment = tk.IntVar()
+        environment_frame = tk.Frame(self)
         environment_frame.grid(row=6, column=1, columnspan=4, sticky="w")
-        tk.Radiobutton(environment_frame, text="1", value=1, variable=self.environment).grid(row=0, column=0)
-        tk.Radiobutton(environment_frame, text="2", value=2, variable=self.environment).grid(row=0, column=1)
-        tk.Radiobutton(environment_frame, text="3", value=3, variable=self.environment).grid(row=0, column=2)
-        tk.Radiobutton(environment_frame, text="4", value=4, variable=self.environment).grid(row=0, column=3)
-        tk.Radiobutton(environment_frame, text="5", value=5, variable=self.environment).grid(row=0, column=4)
-
+        for text, value in [("1", 1), ("2", 2), ("3", 3), ("4", 4), ("5", 5)]:
+            tk.Radiobutton(environment_frame, text=text, value=value, variable=self.environment).grid(row=0, column=value-1)
+# These 6 labels are using same format just like lecture 7,page 16. This will make the code shorter and easier to read rather than using 5 tk.radiobuttons for each.
         tk.Label(self, text="Comments（Optional）").grid(row=7, column=0, sticky="nw")#Create a label for the comments
         self.comment_var = tk.StringVar()
         self.comments = ttk.Entry(self, textvariable=self.comment_var)
@@ -94,7 +105,7 @@ class Application(tk.Tk):
 
         tk.Button(self, text="Save", command=self.check_review).grid(row=8, column=9)#Create a save button
 
-        tk.Button(self, text="My Reviews").grid(row=8, column=10)#Create a button to show the reviews
+        tk.Button(self, text="My Reviews", command=self.show_reviews).grid(row=8, column=10)#Create a button to show the reviews,link to show_reviews method.
         self.review_tree = ttk.Treeview(
             self, columns=["comment", "photo"], selectmode="browse"
         )
@@ -102,6 +113,7 @@ class Application(tk.Tk):
         self.review_tree.heading("comment", text="Comment")
         self.review_tree.heading("photo", text="Photo")
         self.review_tree.grid(row=9, column=0, columnspan=11, sticky="w")#create a treeview to show the reviews
+        self.review_tree.bind("<<TreeviewSelect>>", self.selectreview)#link to selectreview method.
        
     
     def check_review(self):
@@ -130,7 +142,7 @@ class Application(tk.Tk):
                     self.value_for_money.get(),
                     self.freshness.get(),
                     self.environment.get(),
-                    self.comment_var.get(),  # Placeholder comment
+                    self.comment_var.get(), 
                     self.photo_path
                 )
                 self.photo_path = None
