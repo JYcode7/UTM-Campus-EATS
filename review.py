@@ -105,7 +105,7 @@ class Application(tk.Tk):
         tk.Label(self, text="Restaurant").grid(row=1, column=0)#Create a label for the restaurant
         self.restaurant = tk.IntVar()
         Restaurant_frame = tk.Frame(self)
-        Restaurant_frame.grid(row=1, column=1, columnspan=4, sticky="w")
+        Restaurant_frame.grid(row=1, column=1, columnspan=10, sticky="w")
         for value, text in self.model.get_all_restr():#get names from sqlite database.
             tk.Radiobutton(Restaurant_frame, text=text, value=value, variable=self.restaurant).grid(row=0, column=value-1)
        
