@@ -20,7 +20,7 @@ class Application(tk.Tk):
             if row[1] == student_id:
                 self.review_tree.insert("", "end", iid=str(row[0]),
                                         text=row[2], values=[row[8], row[9]]
-                )#populate method.
+                )#populate method. Use the review ID so Update and Delete can find the original record.
 
     def selectreview(self, event):#method to select a review.
         selected=event.widget.selection()
@@ -38,22 +38,71 @@ class Application(tk.Tk):
                 self.environment.set(row[7])
                 self.comment_var.set(row[8])
                 self.photo_path = row[9]
+
+    def update_review(self):#method to update a review.
+        selected = self.review_tree.selection()
+        #Check if a review is selected
+        if selected:
+            review_id = int(selected[0])
+            student_id = self.student_var.get()
+            review_id,
+            student_id,
+            try:
+                updated = self.model.update_review(
+                    review_id,
+                    student_id,
+                    self.rating.get(),
+                    self.serving_speed.get(),
+                    self.value_for_money.get(),
+                    self.freshness.get(),
+                    self.environment.get(),
+                    self.comment_var.get(),
+                    self.photo_path
+                )    
+                    #Use Tongyuan's update review method.
+                if updated == 1:
+                        messagebox.showinfo("Success", "Review updated successfully.")
+                        self.show_reviews()  # Refresh the review list after updating
+                else:
+                        messagebox.showerror("Error", "No review found to update.")
+            except ValueError:
+                messagebox.showerror("Error", "Invalid input. Please check your entries.")
+        else:
+            messagebox.showerror("Error", "Please select a review to update.")
+
+    def delete_review(self):#method to delete a review.
+        selected = self.review_tree.selection()
+        if selected:
+            review_id = int(selected[0])
+            student_id = self.student_var.get()
+            confirmed = messagebox.askyesno("Confirm Deletion", "Are you sure you want to delete this review?")#use askyesno to confirm, from lecture 9,page 39.
+            if confirmed:
+                deleted = self.model.delete_review(review_id, student_id)
+                if deleted == 1:
+                    messagebox.showinfo("Success", "Review deleted successfully.")
+                    self.show_reviews()  # Refresh the review list after deletion
+                else:
+                    messagebox.showerror("Error", "No review found to delete.")
+            else:
+                messagebox.showerror("Error", "Deletion cancelled.")
+        else:
+            messagebox.showerror("Error", "Please select a review to delete.")# same format as update method but this is for deleting.
+
     def choose_photo(self):
         path = filedialog.askopenfilename(parent=self)
         if path:
             self.photo_path = path
-            messagebox.showinfo("Photo", "Photo selected")#choose a photo and show a messagebox to confirm the selection
+            messagebox.showinfo("Photo", "Photo selected")#show a messagebox to confirm the selection
 
-    def _build_widgets(self): 
+    def _build_widgets(self): #All the widgets are created in this method.
         tk.Label(self, text="Students Review").grid(row=0, column=0)#use grid to place the label in the first row
         self.student_var = tk.IntVar()
         self.student_var.set(1)
         student_frame = tk.Frame(self)
         student_frame.grid(row=0, column=1, sticky="w")
         tk.Radiobutton(student_frame, text="Student 1", value=1, variable=self.student_var).grid(row=0, column=0)
-        tk.Radiobutton(student_frame, text="Student 2", value=2, variable=self.student_var).grid(row=0, column=1)
 
-        tk.Label(self, text="Restaurant").grid(row=1, column=0)
+        tk.Label(self, text="Restaurant").grid(row=1, column=0)#Create a label for the restaurant
         self.restaurant = tk.IntVar()
         Restaurant_frame = tk.Frame(self)
         Restaurant_frame.grid(row=1, column=1, columnspan=4, sticky="w")
@@ -114,6 +163,10 @@ class Application(tk.Tk):
         self.review_tree.heading("photo", text="Photo")
         self.review_tree.grid(row=9, column=0, columnspan=11, sticky="w")#create a treeview to show the reviews
         self.review_tree.bind("<<TreeviewSelect>>", self.selectreview)#link to selectreview method.
+
+        tk.Button(self, text="Update Review", command=self.update_review).grid(row=10, column=0, sticky="w")#create a button to update the review
+        tk.Button(self, text="Delete Review", command=self.delete_review).grid(row=10, column=1, sticky="w")#create a button to delete reviews.
+
        
     
     def check_review(self):
