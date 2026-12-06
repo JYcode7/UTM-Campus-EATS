@@ -187,6 +187,7 @@ class Application(tk.Tk):
             try:
                 student = self.student_var.get()
                 print(student)
+                #Send the review data to the model for saving
                 self.model.create_review(  
                     student,
                     restaurant,
