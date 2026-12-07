@@ -1,6 +1,3 @@
-# This part was edited by Chutongyuan Chu
-# Participated in group discussions on topic selection, feature design, and task allocation.
-# Designed and initialized SQLite tables and starter restaurant data. Implemented review CRUD operations. Implemented rating validation, duplicate-review checks, and review ownership checks.
 
 import sqlite3
 
