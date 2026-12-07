@@ -60,7 +60,7 @@ class SQLModel:
             raise ValueError("You have already reviewed this restaurant. "
                 "Edit your existing review.")
 
-
+        # Insert and save the review.
         self.c.execute("""
             INSERT INTO student_reviews
             (student_id, restaurant_id, review_taste,serving_speed, value_for_money, freshness,environment, comments, photo)VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -76,7 +76,9 @@ class SQLModel:
 
             if score < 1 or score > 5:
                 raise ValueError("Each rating must be between 1 and 5.")
+            
 
+        # Update only this student's review.
         self.c.execute("""
             UPDATE student_reviews
             SET review_taste = ?,
@@ -92,7 +94,7 @@ class SQLModel:
         self.conn.commit()
         return self.c.rowcount
     
-    
+    # Delete only this student's review.
     def delete_review(self, review_id, student_id):
         self.c.execute("""
             DELETE FROM student_reviews
